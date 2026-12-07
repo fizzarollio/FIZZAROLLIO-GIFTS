@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="Цифровая коллекция FIZZAROLLIO GIFTS">
+  <title>FIZZAROLLIO GIFTS</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#09090d;--panel:#121218;--panel2:#191922;--line:#292932;--muted:#858590;--pink:#ff4fa3;--silver:#d8d8e2;--white:#f7f5fa}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b1024 0%,transparent 48%),var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+    button{font:inherit;color:inherit;cursor:pointer}.app{max-width:620px;margin:0 auto;padding:18px 17px 36px}
+    .top{display:flex;align-items:center;justify-content:space-between;margin:5px 0 24px}.brand{font-size:13px;font-weight:900;letter-spacing:.24em}.brand span{color:var(--pink)}.avatar{width:38px;height:38px;border:1px solid #393944;border-radius:50%;display:grid;place-items:center;background:#17171f;color:#d9d9e2;font-size:12px}
+    .hero{border:1px solid #34303b;border-radius:23px;padding:24px 21px 22px;background:linear-gradient(140deg,rgba(255,79,163,.12),transparent 46%),linear-gradient(320deg,#15151d,#0f0f15);position:relative;overflow:hidden}
+    .eyebrow{font-size:10px;letter-spacing:.28em;color:var(--pink);font-weight:800}.hero h1{font-size:clamp(29px,8vw,42px);line-height:1.02;letter-spacing:-.055em;margin:12px 0 9px}.hero p{margin:0;color:#a6a4ae;font-size:13px;line-height:1.55;max-width:340px}.season{display:inline-flex;gap:8px;align-items:center;margin-top:18px;padding:8px 11px;border:1px solid #39313e;border-radius:999px;color:#ddd5e1;font-size:10px;letter-spacing:.12em}.dot{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin:27px 2px 14px}.section-head h2{font-size:17px;margin:0;letter-spacing:-.02em}.section-head span{font-size:10px;color:var(--muted);letter-spacing:.12em}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gift{min-width:0;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#17171e,#101015);overflow:hidden;text-align:left;padding:0;transition:border-color .2s,transform .2s}.gift:active{transform:scale(.985)}.gift:hover{border-color:#634057}
+    .art{height:180px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,rgba(255,79,163,.13),transparent 58%),linear-gradient(145deg,#20202a,#111116 65%)}.art:before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.045);border-radius:13px}.art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.locked-art{position:relative;width:72px;height:88px;border-radius:40px 40px 24px 24px;border:1px solid #66616d;background:linear-gradient(145deg,#4c4853,#191820 58%,#08080b);box-shadow:inset 7px 4px 13px #ffffff18,inset -8px -8px 16px #000,0 12px 28px #0009;transform:perspective(220px) rotateY(-12deg)}.locked-art:before{content:"";position:absolute;inset:12px 16px 18px;border:1px solid #a9a2b14a;border-radius:50%;background:linear-gradient(130deg,#ffffff12,transparent 55%)}.lock{position:absolute;bottom:15px;right:15px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#0b0b10d9;border:1px solid #45404b;color:#e3dce6;font-size:12px}.rarity{position:absolute;top:13px;left:13px;font-size:8px;letter-spacing:.14em;padding:6px 8px;border:1px solid #ffffff20;border-radius:999px;background:#08080bbd;color:#d7d2dc}.gift-info{padding:13px 13px 15px}.gift-name{font-size:13px;font-weight:850;letter-spacing:.035em}.gift-state{margin-top:7px;color:var(--muted);font-size:10px;letter-spacing:.12em}
+    .notice{margin-top:20px;padding:14px 15px;border:1px solid #302d38;border-radius:15px;color:#aaa6b1;font-size:11px;line-height:1.5;background:#111117}.notice strong{color:#e9e3ed}.footer{margin-top:26px;text-align:center;color:#57545e;font-size:9px;letter-spacing:.2em}
+    .modal{position:fixed;inset:0;background:#000b;display:none;align-items:end;justify-content:center;padding:12px;z-index:5}.modal.open{display:flex}.sheet{width:min(100%,560px);border:1px solid #39313e;border-radius:22px;background:#14141b;padding:20px 19px calc(20px + env(safe-area-inset-bottom));box-shadow:0 20px 80px #000b}.sheet-top{display:flex;justify-content:space-between;align-items:center}.sheet h3{margin:13px 0 7px;font-size:23px}.sheet p{color:#aaa6b1;font-size:13px;line-height:1.55}.close{border:1px solid #37343e;background:#1d1b23;width:34px;height:34px;border-radius:50%}.sheet .tag{font-size:9px;color:var(--pink);letter-spacing:.2em}.sheet .action{width:100%;border:1px solid #75415e;background:linear-gradient(110deg,#3b172d,#20131f);border-radius:13px;padding:13px;margin-top:10px;font-size:12px;font-weight:800}
+    @media(min-width:520px){.art{height:220px}.grid{gap:15px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top"><div class="brand">FIZZA<span>ROLLIO</span> <span style="color:#aaa">GIFTS</span></div><div class="avatar" id="avatar">FG</div></header>
+    <section class="hero"><div class="eyebrow">DIGITAL COLLECTIBLES</div><h1>ТВОЯ<br>КОЛЛЕКЦИЯ.</h1><p>Цифровые подарки FIZZAROLLIO. Каждый предмет — отдельная история и ограниченный выпуск.</p><div class="season"><i class="dot"></i> GENESIS 001 · ПЕРВАЯ КОЛЛЕКЦИЯ</div></section>
+    <div class="section-head"><h2>Каталог подарков</h2><span id="counter">4 ПРЕДМЕТА</span></div>
+    <section class="grid" id="gifts"><div class="notice">Загружаем коллекцию…</div></section>
+    <div class="notice"><strong>Как это работает</strong><br>Все четыре предмета доступны для просмотра. Получить подарок можно только во время специального дропа или события. Бесплатная выдача при регистрации не предусмотрена.</div>
+    <div class="footer">FIZZAROLLIO GIFTS · GENESIS 001</div>
+  </main>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet"><div class="sheet-top"><span class="tag" id="modal-rarity">РЕДКОСТЬ</span><button class="close" id="close" aria-label="Закрыть">×</button></div><h3 id="modal-name"></h3><p id="modal-desc"></p><p id="modal-status">Сейчас нет активного дропа для этого предмета.</p><button class="action" id="modal-action">ПОНЯТНО</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const fallback=[
+ {slug:'nenavist',name:'НЕНАВИСТЬ',rarity:'ЭПИЧЕСКИЙ',description:'Расколотое чёрное сердце в металлических шипах.',image_path:null},
+ {slug:'posledniy-son',name:'ПОСЛЕДНИЙ СОН',rarity:'РЕДКИЙ',description:'Увядшая тёмная роза с серебряными лепестками.',image_path:null},
+ {slug:'shut',name:'ШУТ',rarity:'ЛЕГЕНДАРНЫЙ',description:'Серебряная голова шута с двойным колпаком.',image_path:null},
+ {slug:'korona',name:'КОРОНА',rarity:'МИФИЧЕСКИЙ',description:'Острая серебряная корона с розовыми камнями.',image_path:null}
+];
+function card(g){
+ const el=document.createElement('button');el.className='gift';el.type='button';
+ const art=document.createElement('div');art.className='art';
+ if(g.image_path){const img=document.createElement('img');img.src=g.image_path;img.alt=g.name;art.append(img)}
+ else {const obj=document.createElement('div');obj.className='locked-art';obj.setAttribute('aria-hidden','true');art.append(obj)}
+ const rarity=document.createElement('span');rarity.className='rarity';rarity.textContent=g.rarity;art.append(rarity);
+ const lock=document.createElement('span');lock.className='lock';lock.textContent='⌑';art.append(lock);
+ const info=document.createElement('div');info.className='gift-info';const name=document.createElement('div');name.className='gift-name';name.textContent=g.name;const state=document.createElement('div');state.className='gift-state';state.textContent='ЗАКРЫТ · НЕТ В КОЛЛЕКЦИИ';info.append(name,state);el.append(art,info);
+ el.addEventListener('click',()=>openGift(g));return el;
+}
+function openGift(g){$('#modal-rarity').textContent=g.rarity;$('#modal-name').textContent=g.name;$('#modal-desc').textContent=g.description;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+$('#close').addEventListener('click',closeModal);$('#modal-action').addEventListener('click',closeModal);$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
+async function loadGifts(){try{const r=await fetch('/api/catalog');if(!r.ok)throw Error('catalog');const data=await r.json();render(Array.isArray(data.gifts)&&data.gifts.length?data.gifts:fallback)}catch{render(fallback)}}
+function render(items){const root=$('#gifts');root.replaceChildren(...items.map(card));$('#counter').textContent=items.length+' ПРЕДМЕТА'}
+async function initTelegram(){const tg=window.Telegram?.WebApp;if(!tg)return;tg.ready();tg.expand();if(tg.initDataUnsafe?.user){const u=tg.initDataUnsafe.user;$('#avatar').textContent=(u.first_name||'F').slice(0,1).toUpperCase();try{await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})})}catch{}}}
+loadGifts();initTelegram();
+</script>
+</body></html>
