@@ -39,6 +39,18 @@ export default async function handler(req, res) {
   const update = req.body || {};
   const adminId = process.env.TELEGRAM_ADMIN_ID;
 
+  // Ensure Telegram forwards channel posts so SIGNAL can detect its private channel ID.
+  if (adminId && String(update.message?.from?.id || "") === String(adminId)) {
+    try {
+      await API("setWebhook", token, {
+        url: "https://fizzarollio-gifts.vercel.app/api/telegram-webhook",
+        secret_token: webhookSecret,
+        allowed_updates: ["message", "callback_query", "channel_post"],
+        drop_pending_updates: false
+      });
+    } catch (_) {}
+  }
+
   // Capture the channel ID from a post after the bot is added as an administrator.
   if (update.channel_post?.chat?.id && update.channel_post.chat.type === "channel") {
     try { await signalApi({ action: "channel_detect", channelId: String(update.channel_post.chat.id) }); } catch (_) {}
