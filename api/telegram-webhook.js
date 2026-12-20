@@ -10,7 +10,7 @@ async function recordStats(action, telegramUserId) {
   const statsSecret = process.env.TELEGRAM_STATS_SECRET;
   if (!url || !anonKey || !statsSecret || !telegramUserId) return null;
 
-  const response = await fetch(url.replace(/\\/$/, "") + "/functions/v1/telegram-stats", {
+  const response = await fetch(url.replace(/\/$/, "") + "/functions/v1/telegram-stats", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -69,10 +69,10 @@ export default async function handler(req, res) {
       await API("sendMessage", token, {
         chat_id: chatId,
         text:
-          "FIZZAROLLIO | SIGNAL — СТАТИСТИКА\\n\\n" +
-          "Всего запустили: " + stats.total + "\\n" +
-          "Сегодня: " + stats.today + "\\n" +
-          "За 7 дней: " + stats.last7Days + "\\n" +
+          "FIZZAROLLIO | SIGNAL — СТАТИСТИКА\n\n" +
+          "Всего запустили: " + stats.total + "\n" +
+          "Сегодня: " + stats.today + "\n" +
+          "За 7 дней: " + stats.last7Days + "\n" +
           "Получили голосовое: " + stats.voiceSent
       });
     } catch (_) {
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
   if (message.voice?.file_id) {
     await API("sendMessage", token, {
       chat_id: chatId,
-      text: "Голосовое получено. ID файла для настройки:\\n" + message.voice.file_id
+      text: "Голосовое получено. ID файла для настройки:\n" + message.voice.file_id
     });
     return res.status(200).json({ ok: true });
   }
@@ -98,7 +98,7 @@ export default async function handler(req, res) {
       try { await recordStats("start", telegramUserId); } catch (_) {}
     }
 
-    const welcome = "Привет.\\n\\nДля тебя оставили кое-что личное. Это сообщение не появилось здесь случайно.\\n\\nПрослушай до конца.";
+    const welcome = "Привет.\n\nДля тебя оставили кое-что личное. Это сообщение не появилось здесь случайно.\n\nПрослушай до конца.";
     const first = await API("sendMessage", token, { chat_id: chatId, text: welcome });
     if (!first.ok) return res.status(200).json({ ok: true });
 
