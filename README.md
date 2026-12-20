@@ -1,22 +1,13 @@
-# FIZZAROLLIO GIFTS
+# FIZZAROLLIO Telegram Bot
 
-Telegram Mini App для цифровой коллекции FIZZAROLLIO.
+Бот отправляет приветственный текст, а затем личное голосовое сообщение после команды /start.
 
-## Стек
-- Vercel static frontend + Node.js Functions
-- Supabase Postgres
-- Telegram Mini Apps SDK
+## Vercel environment variables
 
-## Environment variables (Vercel)
-- `SUPABASE_URL` — URL проекта
-- `SUPABASE_PUBLISHABLE_KEY` — публичный ключ Supabase
-- `SUPABASE_SERVICE_ROLE_KEY` — секретный серверный ключ; только server-side
-- `TELEGRAM_BOT_TOKEN` — токен бота; только server-side
+- TELEGRAM_BOT_TOKEN — токен Telegram-бота (secret)
+- TELEGRAM_WEBHOOK_SECRET — случайный секрет для проверки Telegram webhook (secret)
+- PROMO_VOICE_FILE_ID — file_id подготовленного голосового сообщения (secret)
 
-Не добавляйте секреты в GitHub и не отправляйте их в чат.
+Webhook endpoint: /api/telegram-webhook
 
-## Состояние
-Каталог GENESIS 001 отображает четыре закрытых подарка. Авторизация Telegram включится после добавления серверных секретов. Получение подарков, дропы и админ-панель — следующие этапы.
-
-## Local development
-Запускать через Vercel CLI, чтобы работали маршруты `/api/catalog` и `/api/me`.
+Мини-приложение и его API удалены. Бот работает напрямую в личном чате Telegram.
