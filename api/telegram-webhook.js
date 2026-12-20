@@ -49,7 +49,7 @@ export default async function handler(req, res) {
       await API("setWebhook", token, {
         url: "https://fizzarollio-gifts.vercel.app/api/telegram-webhook",
         secret_token: webhookSecret,
-        allowed_updates: ["message", "callback_query", "channel_post"],
+        allowed_updates: ["message", "callback_query", "channel_post", "chat_join_request"],
         drop_pending_updates: false
       });
     } catch (_) {}
@@ -58,6 +58,31 @@ export default async function handler(req, res) {
   // Capture the channel ID from a post after the bot is added as an administrator.
   if (update.channel_post?.chat?.id && update.channel_post.chat.type === "channel") {
     try { await signalApi({ action: "channel_detect", channelId: String(update.channel_post.chat.id) }); } catch (_) {}
+    return res.status(200).json({ ok: true });
+  }
+
+  // Validate every join request against the Telegram account that was approved.
+  if (update.chat_join_request) {
+    const request = update.chat_join_request;
+    const requesterId = request.from?.id;
+    const channelId = request.chat?.id;
+    const inviteLink = request.invite_link?.invite_link;
+    try {
+      const access = await signalApi({ action: "authorize_join", telegramUserId: requesterId, inviteLink });
+      if (access.allowed) {
+        const approved = await API("approveChatJoinRequest", token, { chat_id: channelId, user_id: requesterId });
+        const approvedData = await approved.json();
+        if (approved.ok && approvedData.ok) {
+          await API("revokeChatInviteLink", token, { chat_id: channelId, invite_link: inviteLink });
+          await signalApi({ action: "consume_invite", id: access.applicationId });
+          await sendText(token, requesterId, "ДОПУСК ПОДТВЕРЖДЁН. Ты вошёл в SIGNAL.");
+        }
+      } else {
+        await API("declineChatJoinRequest", token, { chat_id: channelId, user_id: requesterId });
+      }
+    } catch (_) {
+      // Keep the request pending if verification or Telegram API temporarily fails.
+    }
     return res.status(200).json({ ok: true });
   }
 
@@ -115,20 +140,25 @@ export default async function handler(req, res) {
           if (channelId) {
             const inviteResponse = await API("createChatInviteLink", token, {
               chat_id: channelId,
-              member_limit: 1,
+              creates_join_request: true,
+              expire_date: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
               name: "SIGNAL " + String(applicantId)
             });
             const inviteData = await inviteResponse.json();
             if (inviteResponse.ok && inviteData.ok && inviteData.result?.invite_link) {
-              await sendText(token, applicantId, "Твоя заявка одобрена.\n\nВход в закрытое пространство SIGNAL:\n" + inviteData.result.invite_link);
-              if (chatId) await sendText(token, chatId, "Заявка одобрена. Персональное приглашение отправлено.");
+              const inviteLink = inviteData.result.invite_link;
+              await signalApi({ action: "store_invite", id: reviewed.application.id, telegramUserId: applicantId, inviteLink });
+              await sendText(token, applicantId, "ТВОЯ ЗАЯВКА ОДОБРЕНА.\\n\\nДоступ закреплён лично за твоим аккаунтом. Нажми кнопку ниже, чтобы отправить запрос на вход.\\n\\nНе пересылай приглашение: бот проверит, кому оно выдано.", {
+                inline_keyboard: [[{ text: "ПРИНЯТЬ ДОПУСК", url: inviteLink }]]
+              });
+              if (chatId) await sendText(token, chatId, "Заявка одобрена. Персональный допуск отправлен.");
             } else {
-              await sendText(token, applicantId, "Твоя заявка одобрена. Приглашение будет отправлено отдельно.");
-              if (chatId) await sendText(token, chatId, "Заявка одобрена, но Telegram не смог создать приглашение. Проверь права бота и SIGNAL_CHANNEL_ID.");
+              await sendText(token, applicantId, "Твоя заявка одобрена, но создать допуск сейчас не удалось. Администратор отправит его отдельно.");
+              if (chatId) await sendText(token, chatId, "Заявка одобрена, но Telegram не создал приглашение. Проверь права администратора бота в канале.");
             }
           } else {
-            await sendText(token, applicantId, "Твоя заявка одобрена. Приглашение будет отправлено отдельно.");
-            if (chatId) await sendText(token, chatId, "Заявка одобрена. Для автоматической отправки приглашений добавь SIGNAL_CHANNEL_ID в Vercel.");
+            await sendText(token, applicantId, "Твоя заявка одобрена, но канал пока не подключён. Администратор отправит допуск отдельно.");
+            if (chatId) await sendText(token, chatId, "Заявка одобрена. Не найден ID канала — проверь, что бот администратор SIGNAL.");
           }
         }
       } catch (_) {
