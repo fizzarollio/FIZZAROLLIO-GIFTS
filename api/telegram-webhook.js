@@ -236,10 +236,8 @@ export default async function handler(req, res) {
       const voice = await API("sendVoice", token, { chat_id: chatId, voice: voiceFileId });
       if (voice.ok && telegramUserId) {
         try { await signalApi({ action: "voice_sent", telegramUserId }); } catch (_) {}
+        try { await scheduleApplicationPrompt(token, chatId, telegramUserId); } catch (_) {}
       }
-    } else {
-      if (voiceFileId) {
-      try { await scheduleApplicationPrompt(token, chatId, telegramUserId); } catch (_) {}
     }
     return res.status(200).json({ ok: true });
   }
