@@ -25,6 +25,10 @@ async function signalApi(payload) {
   return data;
 }
 
+async function scheduleApplicationPrompt(token, chatId, telegramUserId) {
+  return signalApi({ action: "schedule_prompt", botToken: token, chatId, telegramUserId });
+}
+
 async function sendText(token, chatId, text, reply_markup) {
   return API("sendMessage", token, { chat_id: chatId, text, ...(reply_markup ? { reply_markup } : {}) });
 }
@@ -169,6 +173,24 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  if (message.chat.type === "private" && text === "/signal_broadcast") {
+    if (!adminId || String(telegramUserId) !== String(adminId)) {
+      await sendText(token, chatId, "Нет доступа.");
+      return res.status(200).json({ ok: true });
+    }
+    try {
+      const result = await signalApi({ action: "broadcast_prompt", botToken: token });
+      if (result.alreadySent) {
+        await sendText(token, chatId, "Эта рассылка уже запускалась. Повторно сообщения не отправлялись.");
+      } else {
+        await sendText(token, chatId, "РАССЫЛКА ЗАВЕРШЕНА\\n\\nПолучателей: " + result.total + "\\nДоставлено: " + result.sent + "\\nНе доставлено: " + result.failed);
+      }
+    } catch (_) {
+      await sendText(token, chatId, "Не удалось выполнить рассылку. Попробуй позже.");
+    }
+    return res.status(200).json({ ok: true });
+  }
+
   if (message.chat.type === "private" && text === "/applications") {
     if (!adminId || String(telegramUserId) !== String(adminId)) {
       await sendText(token, chatId, "Нет доступа.");
@@ -216,11 +238,9 @@ export default async function handler(req, res) {
         try { await signalApi({ action: "voice_sent", telegramUserId }); } catch (_) {}
       }
     } else {
-      await sendText(token, chatId, "Голосовое пока подключается. Скоро оно появится здесь.");
+      if (voiceFileId) {
+      try { await scheduleApplicationPrompt(token, chatId, telegramUserId); } catch (_) {}
     }
-    await sendText(token, chatId,
-      "Обнаружен закрытый канал SIGNAL.\n\nДоступ ограничен. Можно оставить заявку на рассмотрение.",
-      { inline_keyboard: [[{ text: "ОСТАВИТЬ ЗАЯВКУ", callback_data: "sig_apply" }]] });
     return res.status(200).json({ ok: true });
   }
 
