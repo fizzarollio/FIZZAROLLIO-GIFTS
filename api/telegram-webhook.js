@@ -39,6 +39,12 @@ export default async function handler(req, res) {
   const update = req.body || {};
   const adminId = process.env.TELEGRAM_ADMIN_ID;
 
+  // Capture the channel ID from a post after the bot is added as an administrator.
+  if (update.channel_post?.chat?.id && update.channel_post.chat.type === "channel") {
+    try { await signalApi({ action: "channel_detect", channelId: String(update.channel_post.chat.id) }); } catch (_) {}
+    return res.status(200).json({ ok: true });
+  }
+
   if (update.callback_query) {
     const q = update.callback_query;
     const userId = q.from?.id;
@@ -83,7 +89,13 @@ export default async function handler(req, res) {
           await sendText(token, applicantId, "Твоя заявка в SIGNAL рассмотрена. На этот раз доступ не предоставлен.");
           if (chatId) await sendText(token, chatId, "Заявка отклонена.");
         } else {
-          const channelId = process.env.SIGNAL_CHANNEL_ID;
+          let channelId = process.env.SIGNAL_CHANNEL_ID || "";
+          if (!channelId) {
+            try {
+              const channel = await signalApi({ action: "get_channel" });
+              channelId = channel.channelId || "";
+            } catch (_) {}
+          }
           if (channelId) {
             const inviteResponse = await API("createChatInviteLink", token, {
               chat_id: channelId,
